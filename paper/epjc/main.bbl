@@ -1,0 +1,411 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{22}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Kasieczka et~al.}{2021}]{Kasieczka:2021xcg}
+\begin{barticle}
+\bauthor{\bsnm{Kasieczka}, \binits{G.}}, \betal:
+\batitle{{The LHC Olympics 2020: a community challenge for anomaly detection in
+  high energy physics}}.
+\bjtitle{Rept. Prog. Phys.}
+\bvolume{84},
+\bfpage{124201}
+(\byear{2021})
+\doiurl{10.1088/1361-6633/ac36b9}
+{\href{https://arxiv.org/abs/2101.08320}{{arXiv:2101.08320}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Farina et~al.}{2020}]{Farina:2018fyg}
+\begin{barticle}
+\bauthor{\bsnm{Farina}, \binits{M.}},
+\bauthor{\bsnm{Nakai}, \binits{Y.}},
+\bauthor{\bsnm{Shih}, \binits{D.}}:
+\batitle{{Searching for new physics with deep autoencoders}}.
+\bjtitle{Phys. Rev. D}
+\bvolume{101},
+\bfpage{075021}
+(\byear{2020})
+\doiurl{10.1103/PhysRevD.101.075021}
+{\href{https://arxiv.org/abs/1808.08992}{{arXiv:1808.08992}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Heimel et~al.}{2019}]{Heimel:2018mkt}
+\begin{barticle}
+\bauthor{\bsnm{Heimel}, \binits{T.}},
+\bauthor{\bsnm{Kasieczka}, \binits{G.}},
+\bauthor{\bsnm{Plehn}, \binits{T.}},
+\bauthor{\bsnm{Thompson}, \binits{J.M.}}:
+\batitle{{QCD or What?}}
+\bjtitle{SciPost Phys.}
+\bvolume{6},
+\bfpage{030}
+(\byear{2019})
+\doiurl{10.21468/SciPostPhys.6.3.030}
+{\href{https://arxiv.org/abs/1808.08979}{{arXiv:1808.08979}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Finke et~al.}{2021}]{Finke:2021sdf}
+\begin{barticle}
+\bauthor{\bsnm{Finke}, \binits{T.}},
+\bauthor{\bsnm{Kr{\"a}mer}, \binits{M.}},
+\bauthor{\bsnm{Morandini}, \binits{A.}},
+\bauthor{\bsnm{M{\"u}ck}, \binits{A.}},
+\bauthor{\bsnm{Oleksiyuk}, \binits{I.}}:
+\batitle{{Autoencoders for unsupervised anomaly detection in high energy
+  physics}}.
+\bjtitle{JHEP}
+\bvolume{06},
+\bfpage{161}
+(\byear{2021})
+\doiurl{10.1007/JHEP06(2021)161}
+{\href{https://arxiv.org/abs/2104.09051}{{arXiv:2104.09051}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Atkinson et~al.}{2021}]{Atkinson:2021nlt}
+\begin{barticle}
+\bauthor{\bsnm{Atkinson}, \binits{O.}},
+\bauthor{\bsnm{Bhardwaj}, \binits{A.}},
+\bauthor{\bsnm{Englert}, \binits{C.}},
+\bauthor{\bsnm{Ngairangbam}, \binits{V.S.}},
+\bauthor{\bsnm{Spannowsky}, \binits{M.}}:
+\batitle{{Anomaly detection with convolutional graph neural networks}}.
+\bjtitle{JHEP}
+\bvolume{08},
+\bfpage{080}
+(\byear{2021})
+\doiurl{10.1007/JHEP08(2021)080}
+{\href{https://arxiv.org/abs/2105.07988}{{arXiv:2105.07988}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Nalisnick et~al.}{2019}]{Nalisnick:2018dgm}
+\begin{bchapter}
+\bauthor{\bsnm{Nalisnick}, \binits{E.}},
+\bauthor{\bsnm{Matsukawa}, \binits{A.}},
+\bauthor{\bsnm{Teh}, \binits{Y.W.}},
+\bauthor{\bsnm{Gorur}, \binits{D.}},
+\bauthor{\bsnm{Lakshminarayanan}, \binits{B.}}:
+\bctitle{{Do deep generative models know what they don't know?}}
+In: \bbtitle{International Conference on Learning Representations (ICLR)}
+(\byear{2019})
+\end{bchapter}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Serr{\`a} et~al.}{2020}]{Serra:2019ocd}
+\begin{bchapter}
+\bauthor{\bsnm{Serr{\`a}}, \binits{J.}},
+\bauthor{\bsnm{{\'A}lvarez}, \binits{D.}},
+\bauthor{\bsnm{G{\'o}mez}, \binits{V.}},
+\bauthor{\bsnm{Slizovskaia}, \binits{O.}},
+\bauthor{\bsnm{N{\'u}{\~n}ez}, \binits{J.F.}},
+\bauthor{\bsnm{Luque}, \binits{J.}}:
+\bctitle{{Input complexity and out-of-distribution detection with
+  likelihood-based generative models}}.
+In: \bbtitle{International Conference on Learning Representations (ICLR)}
+(\byear{2020})
+\end{bchapter}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{{CMS Collaboration}}{2026}]{CMS:2025lmn}
+\begin{barticle}
+\bauthor{\bsnm{{CMS Collaboration}}}:
+\batitle{{Wasserstein normalized autoencoder for anomaly detection}}.
+\bjtitle{Mach. Learn.: Sci. Technol.}
+\bvolume{7},
+\bfpage{035030}
+(\byear{2026})
+\doiurl{10.1088/2632-2153/ae6168}
+{\href{https://arxiv.org/abs/2510.02168}{{arXiv:2510.02168}}}
+{[hep-ex]}
+\end{barticle}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Kasieczka et~al.}{2019}]{LHCO:zenodo}
+\begin{botherref}
+\oauthor{\bsnm{Kasieczka}, \binits{G.}},
+\oauthor{\bsnm{Nachman}, \binits{B.}},
+\oauthor{\bsnm{Shih}, \binits{D.}}:
+{R\&D Dataset for LHC Olympics 2020 Anomaly Detection Challenge}.
+Zenodo
+(2019).
+\doiurl{10.5281/zenodo.2629072} .
+\url{https://doi.org/10.5281/zenodo.2629072}
+\end{botherref}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Sj{\"o}strand
+  et~al.}{2015}]{Sjostrand:2014zea}
+\begin{barticle}
+\bauthor{\bsnm{Sj{\"o}strand}, \binits{T.}}, \betal:
+\batitle{{An introduction to PYTHIA 8.2}}.
+\bjtitle{Comput. Phys. Commun.}
+\bvolume{191},
+\bfpage{159}--\blpage{177}
+(\byear{2015})
+\doiurl{10.1016/j.cpc.2015.01.024}
+{\href{https://arxiv.org/abs/1410.3012}{{arXiv:1410.3012}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{{de Favereau}
+  et~al.}{2014}]{deFavereau:2013fsa}
+\begin{barticle}
+\bauthor{\bsnm{{de Favereau}}, \binits{J.}}, \betal:
+\batitle{{DELPHES 3, a modular framework for fast simulation of a generic
+  collider experiment}}.
+\bjtitle{JHEP}
+\bvolume{02},
+\bfpage{057}
+(\byear{2014})
+\doiurl{10.1007/JHEP02(2014)057}
+{\href{https://arxiv.org/abs/1307.6346}{{arXiv:1307.6346}}}
+{[hep-ex]}
+\end{barticle}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Cacciari et~al.}{2008}]{Cacciari:2008gp}
+\begin{barticle}
+\bauthor{\bsnm{Cacciari}, \binits{M.}},
+\bauthor{\bsnm{Salam}, \binits{G.P.}},
+\bauthor{\bsnm{Soyez}, \binits{G.}}:
+\batitle{{The anti-$k_t$ jet clustering algorithm}}.
+\bjtitle{JHEP}
+\bvolume{04},
+\bfpage{063}
+(\byear{2008})
+\doiurl{10.1088/1126-6708/2008/04/063}
+{\href{https://arxiv.org/abs/0802.1189}{{arXiv:0802.1189}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Thaler and Van~Tilburg}{2011}]{Thaler:2010tr}
+\begin{barticle}
+\bauthor{\bsnm{Thaler}, \binits{J.}},
+\bauthor{\bsnm{Van~Tilburg}, \binits{K.}}:
+\batitle{{Identifying boosted objects with N-subjettiness}}.
+\bjtitle{JHEP}
+\bvolume{03},
+\bfpage{015}
+(\byear{2011})
+\doiurl{10.1007/JHEP03(2011)015}
+{\href{https://arxiv.org/abs/1011.2268}{{arXiv:1011.2268}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Kipf and Welling}{2017}]{Kipf:2016gcn}
+\begin{bchapter}
+\bauthor{\bsnm{Kipf}, \binits{T.N.}},
+\bauthor{\bsnm{Welling}, \binits{M.}}:
+\bctitle{{Semi-supervised classification with graph convolutional networks}}.
+In: \bbtitle{International Conference on Learning Representations (ICLR)}
+(\byear{2017})
+\end{bchapter}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Fan et~al.}{2017}]{Fan:2017chamfer}
+\begin{bchapter}
+\bauthor{\bsnm{Fan}, \binits{H.}},
+\bauthor{\bsnm{Su}, \binits{H.}},
+\bauthor{\bsnm{Guibas}, \binits{L.}}:
+\bctitle{{A point set generation network for 3D object reconstruction from a
+  single image}}.
+In: \bbtitle{IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)},
+pp. \bfpage{605}--\blpage{613}
+(\byear{2017})
+\end{bchapter}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Yoon et~al.}{2021}]{Yoon:2021nae}
+\begin{bchapter}
+\bauthor{\bsnm{Yoon}, \binits{S.}},
+\bauthor{\bsnm{Noh}, \binits{Y.-K.}},
+\bauthor{\bsnm{Park}, \binits{F.C.}}:
+\bctitle{{Autoencoding under normalization constraints}}.
+In: \bbtitle{Proceedings of the 38th International Conference on Machine
+  Learning (ICML)}.
+\bsertitle{PMLR},
+vol. \bseriesno{139},
+pp. \bfpage{12087}--\blpage{12097}
+(\byear{2021})
+\end{bchapter}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Dillon et~al.}{2023}]{Dillon:2022mkq}
+\begin{barticle}
+\bauthor{\bsnm{Dillon}, \binits{B.M.}},
+\bauthor{\bsnm{Favaro}, \binits{L.}},
+\bauthor{\bsnm{Plehn}, \binits{T.}},
+\bauthor{\bsnm{Sorrenson}, \binits{P.}},
+\bauthor{\bsnm{Kr{\"a}mer}, \binits{M.}}:
+\batitle{{A normalized autoencoder for LHC triggers}}.
+\bjtitle{SciPost Phys. Core}
+\bvolume{6},
+\bfpage{074}
+(\byear{2023})
+\doiurl{10.21468/SciPostPhysCore.6.4.074}
+{\href{https://arxiv.org/abs/2206.14225}{{arXiv:2206.14225}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Batson et~al.}{2021}]{Batson:2021agz}
+\begin{barticle}
+\bauthor{\bsnm{Batson}, \binits{J.}},
+\bauthor{\bsnm{Haaf}, \binits{C.G.}},
+\bauthor{\bsnm{Kahn}, \binits{Y.}},
+\bauthor{\bsnm{Roberts}, \binits{D.A.}}:
+\batitle{{Topological obstructions to autoencoding}}.
+\bjtitle{JHEP}
+\bvolume{04},
+\bfpage{280}
+(\byear{2021})
+\doiurl{10.1007/JHEP04(2021)280}
+{\href{https://arxiv.org/abs/2102.08380}{{arXiv:2102.08380}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Bortolato et~al.}{2022}]{Bortolato:2021zic}
+\begin{barticle}
+\bauthor{\bsnm{Bortolato}, \binits{B.}},
+\bauthor{\bsnm{Dillon}, \binits{B.M.}},
+\bauthor{\bsnm{Kamenik}, \binits{J.F.}},
+\bauthor{\bsnm{Smolkovi{\v c}}, \binits{A.}}:
+\batitle{{Bump hunting in latent space}}.
+\bjtitle{Phys. Rev. D}
+\bvolume{105},
+\bfpage{115009}
+(\byear{2022})
+\doiurl{10.1103/PhysRevD.105.115009}
+{\href{https://arxiv.org/abs/2103.06595}{{arXiv:2103.06595}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Araz et~al.}{2026}]{Araz:2025oax}
+\begin{barticle}
+\bauthor{\bsnm{Araz}, \binits{J.Y.}},
+\bauthor{\bsnm{Athanasakos}, \binits{D.}},
+\bauthor{\bsnm{Ploskon}, \binits{M.}},
+\bauthor{\bsnm{Ringer}, \binits{F.}}:
+\batitle{{Graph theory inspired anomaly detection at the LHC}}.
+\bjtitle{JHEP}
+\bvolume{02},
+\bfpage{254}
+(\byear{2026})
+\doiurl{10.1007/JHEP02(2026)254}
+{\href{https://arxiv.org/abs/2506.19920}{{arXiv:2506.19920}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Metodiev et~al.}{2017}]{Metodiev:2017vrx}
+\begin{barticle}
+\bauthor{\bsnm{Metodiev}, \binits{E.M.}},
+\bauthor{\bsnm{Nachman}, \binits{B.}},
+\bauthor{\bsnm{Thaler}, \binits{J.}}:
+\batitle{{Classification without labels: learning from mixed samples in high
+  energy physics}}.
+\bjtitle{JHEP}
+\bvolume{10},
+\bfpage{174}
+(\byear{2017})
+\doiurl{10.1007/JHEP10(2017)174}
+{\href{https://arxiv.org/abs/1708.02949}{{arXiv:1708.02949}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Collins et~al.}{2018}]{Collins:2018epr}
+\begin{barticle}
+\bauthor{\bsnm{Collins}, \binits{J.H.}},
+\bauthor{\bsnm{Howe}, \binits{K.}},
+\bauthor{\bsnm{Nachman}, \binits{B.}}:
+\batitle{{Anomaly detection for resonant new physics with machine learning}}.
+\bjtitle{Phys. Rev. Lett.}
+\bvolume{121},
+\bfpage{241803}
+(\byear{2018})
+\doiurl{10.1103/PhysRevLett.121.241803}
+{\href{https://arxiv.org/abs/1805.02664}{{arXiv:1805.02664}}}
+{[hep-ph]}
+\end{barticle}
+\endbibitem
+
+\end{thebibliography}

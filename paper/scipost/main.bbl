@@ -1,0 +1,168 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup
+  \urlstyle{rm}\Url}\fi
+\providecommand{\eprint}[2][]{\url{#2}}
+
+\bibitem{Kasieczka:2021xcg}
+G.~Kasieczka \emph{et~al.},
+\newblock \emph{{The LHC Olympics 2020: a community challenge for anomaly
+  detection in high energy physics}},
+\newblock Rept. Prog. Phys. \textbf{84}, 124201 (2021),
+\newblock \doi{10.1088/1361-6633/ac36b9},
+\newblock \eprint{2101.08320}.
+
+\bibitem{Farina:2018fyg}
+M.~Farina, Y.~Nakai and D.~Shih,
+\newblock \emph{{Searching for new physics with deep autoencoders}},
+\newblock Phys. Rev. D \textbf{101}, 075021 (2020),
+\newblock \doi{10.1103/PhysRevD.101.075021},
+\newblock \eprint{1808.08992}.
+
+\bibitem{Heimel:2018mkt}
+T.~Heimel, G.~Kasieczka, T.~Plehn and J.~M. Thompson,
+\newblock \emph{{QCD or What?}},
+\newblock SciPost Phys. \textbf{6}, 030 (2019),
+\newblock \doi{10.21468/SciPostPhys.6.3.030},
+\newblock \eprint{1808.08979}.
+
+\bibitem{Finke:2021sdf}
+T.~Finke, M.~Kr{\"a}mer, A.~Morandini, A.~M{\"u}ck and I.~Oleksiyuk,
+\newblock \emph{{Autoencoders for unsupervised anomaly detection in high energy
+  physics}},
+\newblock JHEP \textbf{06}, 161 (2021),
+\newblock \doi{10.1007/JHEP06(2021)161},
+\newblock \eprint{2104.09051}.
+
+\bibitem{Atkinson:2021nlt}
+O.~Atkinson, A.~Bhardwaj, C.~Englert, V.~S. Ngairangbam and M.~Spannowsky,
+\newblock \emph{{Anomaly detection with convolutional graph neural networks}},
+\newblock JHEP \textbf{08}, 080 (2021),
+\newblock \doi{10.1007/JHEP08(2021)080},
+\newblock \eprint{2105.07988}.
+
+\bibitem{Nalisnick:2018dgm}
+E.~Nalisnick, A.~Matsukawa, Y.~W. Teh, D.~Gorur and B.~Lakshminarayanan,
+\newblock \emph{{Do deep generative models know what they don't know?}},
+\newblock In \emph{International Conference on Learning Representations (ICLR)}
+  (2019), \eprint{1810.09136}.
+
+\bibitem{Serra:2019ocd}
+J.~Serr{\`a}, D.~{\'A}lvarez, V.~G{\'o}mez, O.~Slizovskaia, J.~F. N{\'u}{\~n}ez
+  and J.~Luque,
+\newblock \emph{{Input complexity and out-of-distribution detection with
+  likelihood-based generative models}},
+\newblock In \emph{International Conference on Learning Representations (ICLR)}
+  (2020), \eprint{1909.11480}.
+
+\bibitem{CMS:2025lmn}
+{CMS Collaboration},
+\newblock \emph{{Wasserstein normalized autoencoder for anomaly detection}},
+\newblock Mach. Learn.: Sci. Technol. \textbf{7}, 035030 (2026),
+\newblock \doi{10.1088/2632-2153/ae6168},
+\newblock \eprint{2510.02168}.
+
+\bibitem{LHCO:zenodo}
+G.~Kasieczka, B.~Nachman and D.~Shih,
+\newblock \emph{{R\&D Dataset for LHC Olympics 2020 Anomaly Detection
+  Challenge}},
+\newblock \doi{10.5281/zenodo.2629072} (2019).
+
+\bibitem{Sjostrand:2014zea}
+T.~Sj{\"o}strand \emph{et~al.},
+\newblock \emph{{An introduction to PYTHIA 8.2}},
+\newblock Comput. Phys. Commun. \textbf{191}, 159 (2015),
+\newblock \doi{10.1016/j.cpc.2015.01.024},
+\newblock \eprint{1410.3012}.
+
+\bibitem{deFavereau:2013fsa}
+J.~de~Favereau \emph{et~al.},
+\newblock \emph{{DELPHES 3, a modular framework for fast simulation of a
+  generic collider experiment}},
+\newblock JHEP \textbf{02}, 057 (2014),
+\newblock \doi{10.1007/JHEP02(2014)057},
+\newblock \eprint{1307.6346}.
+
+\bibitem{Cacciari:2008gp}
+M.~Cacciari, G.~P. Salam and G.~Soyez,
+\newblock \emph{{The anti-$k_t$ jet clustering algorithm}},
+\newblock JHEP \textbf{04}, 063 (2008),
+\newblock \doi{10.1088/1126-6708/2008/04/063},
+\newblock \eprint{0802.1189}.
+
+\bibitem{Thaler:2010tr}
+J.~Thaler and K.~Van~Tilburg,
+\newblock \emph{{Identifying boosted objects with N-subjettiness}},
+\newblock JHEP \textbf{03}, 015 (2011),
+\newblock \doi{10.1007/JHEP03(2011)015},
+\newblock \eprint{1011.2268}.
+
+\bibitem{Kipf:2016gcn}
+T.~N. Kipf and M.~Welling,
+\newblock \emph{{Semi-supervised classification with graph convolutional
+  networks}},
+\newblock In \emph{International Conference on Learning Representations (ICLR)}
+  (2017), \eprint{1609.02907}.
+
+\bibitem{Fan:2017chamfer}
+H.~Fan, H.~Su and L.~Guibas,
+\newblock \emph{{A point set generation network for 3D object reconstruction
+  from a single image}},
+\newblock In \emph{IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, pp. 605--613 (2017), \eprint{1612.00603}.
+
+\bibitem{Yoon:2021nae}
+S.~Yoon, Y.-K. Noh and F.~C. Park,
+\newblock \emph{{Autoencoding under normalization constraints}},
+\newblock In \emph{Proceedings of the 38th International Conference on Machine
+  Learning (ICML)}, vol. 139 of \emph{PMLR}, pp. 12087--12097 (2021),
+  \eprint{2105.05735}.
+
+\bibitem{Dillon:2022mkq}
+B.~M. Dillon, L.~Favaro, T.~Plehn, P.~Sorrenson and M.~Kr{\"a}mer,
+\newblock \emph{{A normalized autoencoder for LHC triggers}},
+\newblock SciPost Phys. Core \textbf{6}, 074 (2023),
+\newblock \doi{10.21468/SciPostPhysCore.6.4.074},
+\newblock \eprint{2206.14225}.
+
+\bibitem{Batson:2021agz}
+J.~Batson, C.~G. Haaf, Y.~Kahn and D.~A. Roberts,
+\newblock \emph{{Topological obstructions to autoencoding}},
+\newblock JHEP \textbf{04}, 280 (2021),
+\newblock \doi{10.1007/JHEP04(2021)280},
+\newblock \eprint{2102.08380}.
+
+\bibitem{Bortolato:2021zic}
+B.~Bortolato, B.~M. Dillon, J.~F. Kamenik and A.~Smolkovi{\v c},
+\newblock \emph{{Bump hunting in latent space}},
+\newblock Phys. Rev. D \textbf{105}, 115009 (2022),
+\newblock \doi{10.1103/PhysRevD.105.115009},
+\newblock \eprint{2103.06595}.
+
+\bibitem{Araz:2025oax}
+J.~Y. Araz, D.~Athanasakos, M.~Ploskon and F.~Ringer,
+\newblock \emph{{Graph theory inspired anomaly detection at the LHC}},
+\newblock JHEP \textbf{02}, 254 (2026),
+\newblock \doi{10.1007/JHEP02(2026)254},
+\newblock \eprint{2506.19920}.
+
+\bibitem{Metodiev:2017vrx}
+E.~M. Metodiev, B.~Nachman and J.~Thaler,
+\newblock \emph{{Classification without labels: learning from mixed samples in
+  high energy physics}},
+\newblock JHEP \textbf{10}, 174 (2017),
+\newblock \doi{10.1007/JHEP10(2017)174},
+\newblock \eprint{1708.02949}.
+
+\bibitem{Collins:2018epr}
+J.~H. Collins, K.~Howe and B.~Nachman,
+\newblock \emph{{Anomaly detection for resonant new physics with machine
+  learning}},
+\newblock Phys. Rev. Lett. \textbf{121}, 241803 (2018),
+\newblock \doi{10.1103/PhysRevLett.121.241803},
+\newblock \eprint{1805.02664}.
+
+\end{thebibliography}
