@@ -1,0 +1,23 @@
+TITLE
+When Graph Autoencoders Look the Wrong Way: Simple Baselines and Negative Results in Unsupervised Anomaly Detection on the LHC Olympics 2020 Dataset
+
+AUTHORS
+Jamil Khan
+
+ABSTRACT
+Anomaly scores learned from normal data can track input complexity rather than novelty. I report a case study of this failure mode in model-agnostic searches for new physics on the LHC Olympics 2020 R&D dataset, where each event is a set of up to 700 particles. Under a decision rule fixed before any test result, I compare two graph autoencoders (GAEs) with label-free baselines. The mean transverse momentum per particle, which needs no training, reaches an AUC of 0.811. A node-level GAE reaches at most 0.781, and all three scores of an event-level GAE (reconstruction error, latent kNN distance, latent Gaussian-mixture likelihood) are inverted, with AUCs of 0.40-0.44 that are stable across seeds, nine ablations and contaminated training. Correlations suggest that the scores track particle multiplicity, since signal events are simpler than background. Direct tests support this only in part: reweighting the background to the signal multiplicity moves the scores to 0.44-0.50, and retraining on a multiplicity-matched background leaves them at 0.40-0.42, against a pre-declared prediction of at least 0.47. Density models and a Wasserstein-normalized autoencoder on jet features reach 0.64-0.76 and also fail the rule; a weakly supervised bump hunt passes it only when the signal mass is known. Complexity is at most a partial explanation. I release the benchmark code and recommend the mean transverse momentum per particle, within-bin AUCs and complexity-matched evaluation as standard checks for unsupervised detectors on this dataset.
+
+COMMENTS
+15 pages, 1 figure, 10 tables. Code: https://github.com/Viverun/Hidden-Vertex (archived at doi:10.5281/zenodo.23432779). Trained models: https://huggingface.co/Viverun/lhco-rnd-event-gae
+
+PRIMARY CATEGORY
+cs.LG (Machine Learning)
+
+CROSS-LISTS
+hep-ph (High Energy Physics - Phenomenology), physics.data-an (Data Analysis, Statistics and Probability)
+
+LICENSE
+CC BY 4.0
+
+MSC / ACM / JOURNAL-REF / DOI / REPORT NO.
+leave blank
