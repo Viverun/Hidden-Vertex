@@ -41,19 +41,19 @@ Anomaly scores learned from normal data are known to sometimes track input compl
 novelty. I report a case study of this failure mode in a scientific setting where it matters:
 model-agnostic searches for new physics on the LHC Olympics 2020 benchmark, where each event is a
 set of up to 700 particles and the anomaly is a resonance hidden in background. Under an evaluation
-protocol with a decision rule fixed before any test result, I compare two graph autoencoders (GAEs)
-with label-free baselines. The mean transverse momentum per particle, a ratio of two event totals
-that needs no training, reaches an AUC of $0.811$. A node-level GAE reaches at most $0.781$, and all
+protocol with a decision rule fixed before the main model's test results, I compare two graph
+autoencoders (GAEs) with training-free baselines. The mean transverse momentum per particle, a ratio of two event totals
+that needs no training, reaches an AUC of $0.811$. A node-level GAE reaches $0.78$--$0.80$ with its best score reduction, and all
 three scores of an event-level GAE (reconstruction error, latent $k$-nearest-neighbour distance and
-latent Gaussian-mixture likelihood) are \emph{inverted}, with AUCs of $0.40$--$0.44$ that are
-stable across seeds, nine ablations and signal-contaminated training. Correlations suggest that the
+latent Gaussian-mixture likelihood) are \emph{inverted}, with AUCs of $0.40$--$0.44$, and remain
+inverted or at chance across seeds, nine ablations and signal-contaminated training. Correlations suggest that the
 scores track particle multiplicity, since signal events are simpler than background. Direct tests
 support this only in part: reweighting the background to the signal's multiplicity moves the scores
-to $0.44$--$0.50$, and retraining on a multiplicity-matched background leaves them at $0.40$--$0.42$,
+to $0.46$--$0.50$, and retraining on a multiplicity-matched background leaves them at $0.40$--$0.42$,
 against a prediction fixed in advance of at least $0.47$. Density models and a
 Wasserstein-normalized autoencoder on jet-level features reach $0.64$--$0.76$ and also fail the
-rule, and a weakly supervised bump hunt passes it only when the signal mass is known. Complexity is
-therefore at most a partial explanation. I release the benchmark harness and recommend the mean
+rule, and a weakly supervised bump hunt passes it only when the signal mass is known. Complexity, as
+measured by multiplicity and total transverse momentum, is therefore at most a partial explanation. I release the benchmark harness and recommend the mean
 transverse momentum per particle, within-bin AUCs and complexity-matched evaluation as standard
 checks for unsupervised detectors on this dataset.
 \end{abstract}
@@ -90,17 +90,17 @@ including the parts that did not go to plan.
 \paragraph{Contributions.}
 \begin{enumerate}
   \item A reproducible benchmark harness on the public LHCO R\&D data, with a frozen test set,
-        multi-seed runs, bootstrap confidence intervals, a decision rule (``gate'') fixed before any
-        test result, and within-bin AUCs that test whether a score carries information beyond
+        multi-seed runs, bootstrap confidence intervals, a decision rule (``gate'') fixed before the
+        main model's test results, and within-bin AUCs that test whether a score carries information beyond
         trivial event totals (Section~\ref{sec:data}).
-  \item A set of label-free reference baselines. The mean transverse momentum per particle,
-        $\ptmean=\HT/N$, needs no training and reaches AUC $0.811$, above every learned score in
+  \item A set of training-free reference baselines. The mean transverse momentum per particle,
+        $\ptmean=\HT/N$, needs no training and reaches AUC $0.811$, above every unsupervised score in
         this paper (Section~\ref{sec:results}).
   \item A negative result for an event-level GAE whose three anomaly scores are systematically
-        inverted (AUC $0.40$--$0.44$), robust across seeds, nine ablations and contaminated
-        training (Section~\ref{sec:results}).
+        inverted (AUC $0.40$--$0.44$), and inverted or at chance in every seed, ablation and
+        contamination variant (Section~\ref{sec:results}).
   \item A direct test of the complexity explanation by complexity-matched evaluation, matched
-        retraining and a reverse-direction check. Complexity accounts for part of the inversion
+        retraining and a reverse-direction check. Multiplicity accounts for part of the inversion,
         but matching does not make the scores useful (Section~\ref{sec:complexity}).
   \item Follow-up tests of better inputs and objectives (density models and a Wasserstein-normalized
         autoencoder~\citep{CMS:2025lmn} on jet features) and a weakly supervised bump hunt as a
@@ -110,7 +110,7 @@ including the parts that did not go to plan.
 
 \paragraph{Why this is relevant to machine learning.}
 For research on out-of-distribution (OOD) detection, this is a controlled case in which a complexity
-confound is clearly present and can be matched directly, and yet removing it does not repair the
+confound is clearly present and can be matched directly, and yet matching it does not repair the
 detector. It cautions against treating complexity correction as a sufficient fix. For applied
 anomaly detection, it is a reminder that a strong trivial baseline and a check at fixed complexity
 can change the conclusions, as simple baselines have done in other fields of machine
@@ -167,8 +167,13 @@ data, and \citet{Choi:2018waic} proposed ensemble-based corrections. \citet{Serr
 effect to input complexity and corrected the likelihood with a compression-based complexity estimate;
 \citet{Ren:2019likelihood} attributed it to background statistics and used a likelihood ratio; and
 \citet{Kirichenko:2020flows} showed that normalizing flows learn local pixel correlations rather than
-semantics. For autoencoders, \citet{Denouden:2018mahalanobis} combined reconstruction error with a
-latent Mahalanobis distance, which is close to the latent density scores used here. Normalized
+semantics. Later scores correct likelihoods for such effects, among them likelihood regret~\citep{Xiao:2020regret}
+and likelihood ratios across the levels of a hierarchical VAE~\citep{Havtorn:2021hvae}, and
+\citet{Schirrmeister:2020hierarchies} separated low-level from semantic features in invertible networks.
+For autoencoders, \citet{Denouden:2018mahalanobis} combined reconstruction error with a latent
+Mahalanobis distance, and DAGMM~\citep{Zong:2018dagmm} fits a Gaussian mixture to an autoencoder's latent
+and reconstruction features; both are close to the latent density scores used here. Deep
+SVDD~\citep{Ruff:2018deepsvdd} is a one-class alternative that learns a compact representation directly. Normalized
 autoencoders (NAEs)~\citep{Yoon:2021nae} address the related problem that plain autoencoders can
 reconstruct inputs far from the training data well, by adding a normalization constraint and training
 with negative samples drawn from the model's own energy.
@@ -211,47 +216,61 @@ I report the ROC AUC with bootstrap confidence intervals over the $10{,}000$ tes
 (95\% for baselines; 98.3\% for the three model scores, a Bonferroni correction for three
 comparisons). To test whether a score carries information beyond trivial event totals,
 I also compute the AUC \emph{within bins} of \HT, particle multiplicity $N$, and leading-particle
-\pt, and report the minimum over bins. The sign of every score is fixed in advance.
+\pt (10 quantile bins of the whole test set each; bins with fewer than 20 events of either class are
+skipped), and report the minimum over all bins. The sign of every model score follows from its
+definition (larger reconstruction error, larger latent distance or lower likelihood means more
+anomalous). The signs of the baseline observables follow physical expectation, except that of $-N$,
+which was chosen after labelled data had been seen in the initial study (Section~\ref{sec:disclosures}).
 
 \paragraph{Decision rule (gate).}
 Before any test result for the event-level model, I fixed the following gate: a model score
 passes only if the lower bound of its seed-averaged AUC interval exceeds the best particle-level
 baseline ($0.811$, Table~\ref{tab:baselines}), and its minimum within-bin AUC is at least $0.6$.
 The first condition asks for more than a trivial observable; the second asks that the score keeps
-its discrimination at fixed complexity. The same gate, test set and splits are used in every later
-study. Fixing the rule in advance protects against choosing a model, score or sign after seeing the
-test set; Section~\ref{sec:disclosures} lists the one place where a setting was fixed after test
-results had been seen.
+its discrimination at fixed complexity. The rule was fixed in advance, but its numerical value was
+not: the bar is the best particle-level baseline on this test set, which turned out to be \ptmean
+($0.811$), above the value of about $0.79$ (\HT) expected when the rule was written. \ptmean itself has
+a minimum within-bin AUC of $0.599$ and would narrowly fail the second condition, so the gate asks a
+model for more than any single baseline delivers. The same gate, test set and splits are used in every
+later study. Section~\ref{sec:disclosures} lists every place where a setting was fixed, or a choice was
+made, after test results had been seen.
 
 \section{Models}
 \label{sec:models}
 
 \paragraph{Node-level GAE.}
 Each event is a radius graph with edges between particles at $\Delta R=\sqrt{\Delta\eta^2+\Delta\phi^2}<0.4$.
-A graph convolutional encoder~\citep{Kipf:2016gcn,Kipf:2016vgae} compresses each particle's features to
-a one-dimensional latent and a decoder reconstructs its standardized $(\pt,\eta,\phi)$; the model has
-420 effective parameters. The event score is the maximum or the mean of the per-particle
-reconstruction errors. This was the initial study; its numbers are reproduced by the harness.
+A graph convolutional encoder~\citep{Kipf:2016gcn,Kipf:2016vgae} (hidden widths 16 and 8, dropout 0.1)
+compresses each particle's standardized $(\log\pt,\eta,\phi)$ to a one-dimensional latent, and a decoder
+reconstructs them; the loss is the mean squared error of the $\log\pt$ component only. The model has 420
+effective parameters and is trained for 5 epochs on 40{,}000 background events (learning rate $0.005$,
+batch size 256). The event score is the maximum or the mean of the per-particle reconstruction errors.
+This was the initial study. Its choice of reduction and a capacity sweep were evaluated on the same test
+set (Section~\ref{sec:disclosures}), so its numbers are not held-out estimates.
 
 \paragraph{Event-level GAE.}
-The encoder applies three residual neighbour-averaging layers of width 64 on the same
-$\Delta R<0.4$ graph, followed by concatenated mean, max and \pt-weighted pooling into a
-16-dimensional event latent. A set decoder reconstructs the $K=48$ hardest particles and is
-trained with a symmetric Chamfer distance~\citep{Fan:2017chamfer}, which is invariant to particle
-ordering. Events are truncated to the 350 hardest particles, a cut chosen from the measured
+Each particle enters with seven standardized features: $\log\pt$, $\eta$, $\phi$, the logarithm of its
+energy, its share of the event's total \pt, and its $\Delta\eta$ and $\Delta\phi$ to the leading particle.
+The encoder applies three residual neighbour-averaging layers of width 64 on the same $\Delta R<0.4$
+graph, followed by concatenated mean, max and \pt-weighted pooling and an MLP (hidden width 128) into a
+16-dimensional event latent. An MLP decoder maps the latent to $K=48$ particles, each described by
+$(\log\pt,\eta,\cos\phi,\sin\phi)$, which are compared with the 48 hardest input particles by a symmetric
+Chamfer distance~\citep{Fan:2017chamfer}, invariant to particle ordering. Events are truncated to the 350 hardest particles, a cut chosen from the measured
 multiplicity distribution before training ($0.7\%$ of background and $0.02\%$ of signal events
 exceed it). The model has $95{,}888$ parameters and is trained for 30 epochs with AdamW
-(learning rate $10^{-3}$, batch size 256, early-stopping patience 5) on one NVIDIA T4 GPU,
-about 18 minutes per seed. Three anomaly scores are evaluated: (i) the Chamfer reconstruction
+(learning rate $10^{-3}$, weight decay $10^{-5}$, batch size 256, gradient clipping at 5, early-stopping
+patience 5) on one NVIDIA T4 GPU, about 18 minutes per seed. The best validation epochs were 26, 29
+and 30, so longer training might have lowered the loss further; it was not tried. Three anomaly scores are evaluated: (i) the Chamfer reconstruction
 error; (ii) the mean distance to the 20 nearest training latents ($k$NN); and (iii) the negative
-log-likelihood of the latent under an 8-component Gaussian mixture (GMM) fitted to training latents.
+log-likelihood of the latent under an 8-component full-covariance Gaussian mixture (GMM). Both are
+fitted to the latents of the $180{,}000$ training events.
 
 \section{Results: graph autoencoders against simple baselines}
 \label{sec:results}
 
 \subsection{Reference baselines}
 
-Table~\ref{tab:baselines} lists label-free event observables on the frozen test set. The strongest
+Table~\ref{tab:baselines} lists training-free event observables on the frozen test set. The strongest
 particle-level observable is \ptmean (AUC $0.811$). It exceeds \HT because it combines the higher
 energy scale of the signal with its lower multiplicity (mean $N=140$ for signal against $182$ for
 background; Figure~\ref{fig:complexity}a,b). The mass-window score $-|\mjj-3500\,\mathrm{GeV}|$
@@ -259,7 +278,7 @@ background; Figure~\ref{fig:complexity}a,b). The mass-window score $-|\mjj-3500\
 
 \begin{table}[t]
 \centering
-\caption{ROC AUC of label-free event observables and the node-level GAE on the frozen test set
+\caption{ROC AUC of training-free event observables and the node-level GAE on the frozen test set
 (5k signal, 5k background), with 95\% bootstrap intervals and the minimum AUC within bins of \HT,
 $N$ and leading \pt. Node-level GAE rows are from seed 0; over five seeds the max-reduction AUC is $0.483\pm0.005$.}
 \label{tab:baselines}
@@ -286,11 +305,13 @@ Node-level GAE (max)         & model    & 0.478 & 0.467--0.489 & 0.376 \\
 
 For the node-level GAE, the choice of reduction matters more than the model: the same trained
 network gives $0.48$ with max and $0.78$ with mean. Across five seeds, the max-reduction AUC is
-$0.483\pm0.005$. Scaling the network by $44\times$ in parameters lowers the training loss by about
-$2\%$ and leaves the AUC unchanged. The max score is dominated by the hardest particle
+$0.483\pm0.005$. In a capacity sweep (widths up to $128\times64$, two seeds each, scored on the test
+set), scaling the network by $44\times$ in parameters lowers the training loss by about $2\%$, and the
+mean-reduction AUC stays between $0.765$ and $0.795$, never above \ptmean. The max score is dominated by the hardest particle
 (Spearman $\rho=0.70$ with leading \pt, and AUC $0.38$--$0.47$ within leading-\pt deciles).
-Since a per-particle MLP with the same one-dimensional bottleneck reconstructs \pt almost
-perfectly, the residual error originates in the neighbourhood averaging of the graph convolution.
+A per-particle MLP with the same one-dimensional bottleneck reaches a training loss of $0.0001$, the
+same graph network without edges $0.005$, and the full graph convolution about $0.51$, so the residual
+error originates in the neighbourhood averaging of the graph convolution.
 The mean score retains AUC $0.61$--$0.82$ within deciles of \HT, $N$ and leading \pt, but it is
 strongly anti-correlated with multiplicity ($\rho=-0.71$) and does not exceed \ptmean.
 
@@ -321,7 +342,7 @@ Latent GMM likelihood  & 0.436 & 0.426--0.448 & 0.308 & 0.448 / 0.427 / 0.434 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.72\textwidth]{figures/auc_summary.pdf}
+\includegraphics[width=0.62\textwidth]{figures/auc_summary.pdf}
 \caption{ROC AUC with confidence intervals for reference observables (blue: particle level;
 green: jet level; grey: oracle) and autoencoder scores (red). The dotted line marks chance and
 the dashed line the \ptmean baseline.}
@@ -367,7 +388,7 @@ pure background (seed 0)       & 1 & 0.419 & 0.405 & 0.448 \\
 \label{sec:diagnosis}
 
 Signal events are \emph{simpler} than background in a concrete sense: they have fewer particles, each
-with more transverse momentum (Figure~\ref{fig:complexity}a,b). Table~\ref{tab:corr} gives Spearman
+with more transverse momentum (Figure~\ref{fig:complexity}a,b). Table~\ref{tab:corr} (Appendix~\ref{app:corr}) gives Spearman
 correlations of the seed-0 scores with simple event quantities. The latent density scores increase with
 multiplicity ($\rho=+0.28$ for $k$NN, $+0.23$ for GMM) and decrease with \ptmean ($-0.27$, $-0.20$),
 also within background alone. Figure~\ref{fig:complexity}c shows the $k$NN score as a function of $N$:
@@ -386,22 +407,6 @@ class: at fixed $N$ the two classes score almost alike, except in the lowest dec
 \label{fig:complexity}
 \end{figure}
 
-\begin{table}[t]
-\centering
-\caption{Spearman correlation of seed-0 event-level scores with event quantities
-(all test events / background only / signal only).}
-\label{tab:corr}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccc}
-\toprule
-Score & \HT & $N$ & leading \pt & \ptmean \\
-\midrule
-Chamfer & $-0.01$ / $+0.15$ / $0.00$ & $+0.08$ / $+0.08$ / $-0.01$ & $+0.17$ / $+0.18$ / $+0.19$ & $-0.07$ / $-0.02$ / $+0.01$ \\
-$k$NN   & $-0.02$ / $+0.19$ / $0.00$ & $+0.28$ / $+0.30$ / $+0.19$ & $-0.02$ / $-0.05$ / $+0.05$ & $-0.27$ / $-0.24$ / $-0.20$ \\
-GMM     & $+0.02$ / $+0.18$ / $0.00$ & $+0.23$ / $+0.27$ / $+0.15$ & $+0.01$ / $-0.04$ / $+0.09$ & $-0.20$ / $-0.21$ / $-0.16$ \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 Figure~\ref{fig:withinbin} shows the AUC within deciles of $N$. Within each decile the density scores
 are close to chance ($k$NN $0.42$--$0.50$, GMM $0.47$--$0.51$), whereas \HT and \ptmean still reach
@@ -416,7 +421,7 @@ consistent with the complexity reading, but they do not test it. The rest of thi
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/withinbin.pdf}
+\includegraphics[width=0.70\textwidth]{figures/withinbin.pdf}
 \caption{ROC AUC within deciles of particle multiplicity $N$ (deciles over all test events; event-level
 GAE scores averaged over three seeds). At fixed $N$, the energy-scale observables still separate the
 classes, while the event-level GAE scores stay at or below chance (dotted line).}
@@ -442,7 +447,7 @@ The event-level model is trained again on a background sample drawn with replace
 events, with weights that make its multiplicity distribution follow that of $16{,}200$ signal events
 outside the test set ($30$ quantile bins, weights clipped at the $99.5$th percentile). The validation set
 is not reweighted. The prediction fixed in advance was that, if multiplicity caused the inversion, the
-retrained scores would reach an AUC of at least $0.47$.
+retrained $k$NN and GMM scores would reach an AUC of at least $0.47$.
 
 \paragraph{Reverse direction.}
 The $k$NN, GMM and MLP-autoencoder scores on jet features (Section~\ref{sec:jet}) are fitted on
@@ -456,17 +461,19 @@ the background as the ``anomalous'' class; the quantile transform is refitted on
 Table~\ref{tab:matchp2} (upper block) shows that matching the multiplicity raises the $k$NN AUC from
 $0.401$ to $0.461$ and the Chamfer AUC from $0.428$ to $0.457$; the GMM AUC reaches $0.495$. Matching
 \HT as well gives $0.438$, $0.448$ and $0.470$. Part of the inversion therefore disappears when the
-multiplicity is matched, but the scores do not become informative. By the criterion fixed in advance,
-the $k$NN AUC stays below $0.47$ in both matchings and the GMM AUC stays below $0.47$ in the
-two-dimensional matching ($0.4695$). The (multiplicity, \HT) matching has a background effective sample
+multiplicity is matched, but the scores do not become informative. The criterion fixed in advance
+(matched AUC within $0.5\pm0.03$ if complexity alone explained the inversion) gives a mixed verdict: the
+GMM score meets it under multiplicity matching ($0.495$) but not under the two-dimensional matching
+($0.4695$), and the $k$NN score fails it in both ($0.461$ and $0.448$). The (multiplicity, \HT) matching has a background effective sample
 size of only about $830$ out of $5{,}000$, with $4.2\%$ of background events at weight zero, so its
 numbers should be read with care.
 
 \paragraph{Retraining on a matched background does not help.}
 Training the event-level model on the multiplicity-matched sample gives AUCs on the plain test set of
 $0.415$ (Chamfer), $0.399$ ($k$NN) and $0.424$ (GMM), against $0.428$, $0.401$ and $0.436$ without
-matching (Table~\ref{tab:matchp2}, lower block). The prediction fixed in advance (at least $0.47$)
-\textbf{failed for all three scores}. Under matched evaluation the retrained scores are at $0.47$--$0.50$
+matching (Table~\ref{tab:matchp2}, lower block). The prediction fixed in advance ($k$NN and GMM AUC of at least
+$0.47$) \textbf{failed for both}; the Chamfer score, which was not part of the prediction, also did not
+improve. Under matched evaluation the retrained scores are at $0.47$--$0.50$
 (multiplicity) and $0.45$--$0.48$ (multiplicity and \HT), close to the original models. The retraining is
 limited: the drawn sample of $180{,}000$ events had only about $92{,}900$ unique events (effective
 sample size from the weights alone: about $1.1\times10^{5}$), and it matched the multiplicity only.
@@ -498,8 +505,9 @@ mult.-matched & Chamfer & 0.415 [0.405, 0.427] & 0.472 [0.458, 0.485] & 0.448 [0
 Figure~\ref{fig:matched} puts every score on the same footing (all values in Appendix~\ref{app:matched}).
 \ptmean falls from $0.811$ to $0.670$ with multiplicity matching and to $0.509$ with (multiplicity, \HT)
 matching; \HT and \mjj fall to $0.510$ and $0.540$, and the mean-reduction node-level GAE falls from
-$0.781$ to $0.570$. In contrast, $-\tauTO$ stays at $0.805$, the $k$NN and GMM scores on jet features
-(Section~\ref{sec:jet}) fall only to $0.729$ and $0.718$, and the pilot WNAE only to $0.680$. The headline
+$0.781$ to $0.570$. In contrast, $-\tauTO$ stays at $0.805$, the $k$NN and GMM scores on the jet4 features
+(Section~\ref{sec:jet}) fall only to $0.729$ and $0.718$ (on the pre-declared jet5 features, to $0.651$
+and $0.630$), and the pilot WNAE to $0.680$. The headline
 advantage of \ptmean over the learned scores is therefore largely a complexity effect, while the
 jet-feature scores carry some information beyond multiplicity and \HT. The event-level GAE scores
 remain at $0.44$--$0.47$. These matched AUCs are point estimates; because of the small effective sample
@@ -507,7 +515,7 @@ size I give no intervals, and the matching is a diagnostic, not a new gate.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.74\textwidth]{figures/matched.pdf}
+\includegraphics[width=0.66\textwidth]{figures/matched.pdf}
 \caption{ROC AUC of selected scores on the plain test set and with the background reweighted to the
 signal's multiplicity, or to its (multiplicity, \HT) distribution. Point estimates (background effective
 sample size about $830$ for the last). Matched values use signal information and are diagnostics. The
@@ -521,8 +529,10 @@ Training on signal and detecting background works much better than the forward d
 $0.694\to0.903$ for GMM, $0.505\to0.845$ for the autoencoder) and small without \mjj ($0.761\to0.791$ and
 $0.753\to0.810$). This asymmetry is consistent with a narrow signal peak in \mjj: a model fitted to the
 narrow signal distribution flags the broad background as unusual, while a model fitted to the broad
-background does not flag the signal peak as strongly. The forward weakness is therefore not a lack of
-input information.
+background does not flag the signal peak as strongly. Fitting a narrow class and flagging a broad one is the
+easier task, so this test shows only that the jet features separate the two classes. That the forward
+weakness is not a lack of input information is shown more directly by the single observable $-\tauTO$
+($0.801$).
 
 \begin{table}[t]
 \centering
@@ -608,10 +618,11 @@ spread, and its seeds disagree by up to $0.1$ in AUC, so I report both runs and 
 
 The scores above ask whether an event is rare under the background. A bump hunt asks a different
 question: is there an \emph{excess} of events in some \mjj window? This study is a contrast and is
-\emph{not} unsupervised. Signal is injected into the unlabeled training pool, and the method assumes that
+\emph{not} unsupervised. Signal is injected into the unlabeled training pool at a chosen
+signal-to-background ratio $S/B$, and the method assumes that
 the new physics appears as a resonance in \mjj. Following CWoLa~\citep{Metodiev:2017vrx,Collins:2018epr},
-a classifier is trained to separate events in a signal region (SR) of \mjj from events in neighbouring
-sidebands; an excess of signal in the SR makes the features in which the two regions differ useful for
+a classifier is trained to separate events in a signal region (SR), an interval of \mjj, from events in
+the neighbouring intervals (sidebands); an excess of signal in the SR makes the features in which the two regions differ useful for
 finding it. The classifiers are ensembles of boosted trees on the jet4 features; \mjj only defines the
 windows. The \emph{window-agnostic} score uses two fixed grids of $0.4$~TeV windows that are not centred
 on the signal mass; the \emph{oracle window} uses the known mass ($3.3$--$3.7$~TeV) and is for reference
@@ -642,9 +653,12 @@ $S/B$ & AUC & 95\% CI & min.\ w.-bin & gate & AUC & 95\% CI & min.\ w.-bin & gat
 \end{table}
 
 Table~\ref{tab:cwola} gives the AUCs. Without injected signal the window-agnostic score is at $0.532$; it
-rises to $0.716$ at $S/B=0.001$ (the LHCO benchmark level) and then stays at $0.735$--$0.741$. At
+rises to $0.716$ at $S/B=0.001$ (close to the signal fraction of the LHCO black-box datasets) and then
+stays at $0.735$--$0.741$. At
 $S/B=0.001$ the lower interval bound is $0.707$, so the gate is not passed. The oracle window reaches
-$0.835$ at $S/B=0.001$ and $0.928$ at $S/B=0.01$, and passes the gate from $S/B=0.001$ upward. Of the
+$0.835$ at $S/B=0.001$ and $0.928$ at $S/B=0.01$, and passes the gate from $S/B=0.001$ upward. At
+$S/B=0.001$ this pass rests on the seed average: the three seeds give $0.808$, $0.842$ and $0.855$, and
+one of them is below the bar. Of the
 four predictions fixed in advance, \textbf{three failed and one passed} (Appendix~\ref{app:cwola}). An
 excess-based method with the signal mass known therefore clears the bar that the outlier scores failed,
 but the mass-agnostic version tested here did not, and the two settings differ in what they assume, so
@@ -654,6 +668,14 @@ this is not a like-for-like comparison.
 \label{sec:disclosures}
 
 \begin{itemize}
+  \item \textbf{The initial node-level study reused the frozen test set.} Its choice between max and
+        mean reduction, and a 64-run capacity sweep, were scored on test AUC, and the event-level design
+        followed from these results. Its numbers are therefore not held-out estimates.
+  \item \textbf{The sign of the $-N$ baseline was chosen after labelled data had been seen} in the initial
+        study. The other baseline signs follow physical expectation.
+  \item \textbf{The value of the bar followed from the test set.} The gate rule was fixed in advance, but
+        the bar is the best particle-level baseline on the test set ($0.811$ for \ptmean, against about
+        $0.79$ expected). \ptmean itself has a minimum within-bin AUC of $0.599$.
   \item \textbf{WNAE long-run settings were fixed after seeing test AUC.} The pilot settings were fixed
         before test AUCs were computed; the long-run settings (batch size $1024$, up to $150$ epochs,
         early-stopping patience $30$) were fixed after. The stated reasons are convergence (the pilot's
@@ -666,7 +688,12 @@ this is not a like-for-like comparison.
         Figure~\ref{fig:matched} shows point estimates only.
   \item \textbf{The matched retraining set had about $48\%$ duplicate events} and matched multiplicity only.
   \item \textbf{Seeds.} Three seeds per main model; ablations use two and contamination runs one, so
-        differences below $\sim0.02$ there should not be interpreted.
+        differences below $\sim0.02$ there should not be interpreted. The bootstrap intervals are over
+        test events of the seed-averaged score and do not include seed variance, which is larger for some
+        scores (WNAE pilot seeds $0.660$--$0.757$; oracle bump hunt at $S/B=0.001$, $0.808$--$0.855$). The
+        $k$NN scores on jet features do not depend on the seed.
+  \item \textbf{The event-level GAE may be undertrained.} Its best validation epochs were 26, 29 and 30 of
+        30, and longer training was not tried.
   \item \textbf{The bump hunt uses injected signal and assumes a resonance in \mjj.} Its oracle window uses
         the known signal mass. Its zero-injection AUC ($0.532$) lies just outside the interval fixed in
         advance, and its cause is not established.
@@ -679,8 +706,8 @@ this is not a like-for-like comparison.
 The event-level GAE reproduces the complexity bias known from image OOD
 detection~\citep{Nalisnick:2018dgm,Serra:2019ocd}: its density scores rise with set size, and the simpler
 anomalies look more normal than the training data. Unlike in images, complexity here can be matched
-directly, and doing so moves the scores to chance but not above it, while retraining on matched data
-changes nothing. By analogy, a complexity correction of the kind proposed for likelihood
+directly, and doing so moves the scores towards chance ($0.46$--$0.50$) but not above it, while retraining
+on matched data changes nothing. By analogy, a complexity correction of the kind proposed for likelihood
 models~\citep{Serra:2019ocd,Ren:2019likelihood} might remove the inversion without producing a
 detector; I did not test such corrections directly. The within-bin analysis
 (Figure~\ref{fig:withinbin}) points to a more specific failure: at fixed multiplicity, the energy scale
@@ -710,10 +737,13 @@ kind released here can check whether their anomaly scores capture more than even
 
 \paragraph{Limitations.}
 All results use a single signal model and the R\&D dataset, not the LHCO black boxes, and the
-conclusions may not transfer to other signals or detectors. The event-level model was evaluated in one
-configuration fixed in advance, with limited ablations. The complexity tests matched multiplicity and
-\HT only; other notions of complexity were not tested, and the tests cannot rule out a smaller
-contribution. The WNAE is a re-implementation on five jet features with a pilot and a longer run that
+conclusions may not transfer to other signals or detectors. Only two small, custom graph autoencoders
+were tested; standard set or point-cloud autoencoders were not, and the event-level model was evaluated
+in one configuration fixed in advance, with limited ablations and possibly too few epochs. The
+complexity tests matched multiplicity and \HT only, by reweighting; other notions of complexity were not
+tested, and neither was a direct complexity-corrected score (for example a latent $k$NN score normalized
+within multiplicity bins, in the spirit of \citealp{Serra:2019ocd}). The tests cannot rule out a smaller
+contribution of complexity, and they do not identify the cause of the remaining deficit. The WNAE is a re-implementation on five jet features with a pilot and a longer run that
 disagree; it is not a test of the CMS method. The bump hunt uses one window design, injected signal and a
 single signal model.
 
@@ -811,6 +841,26 @@ possible cause is that the signal peak lies near a window edge: signal events cl
 neighbouring window put signal into the sidebands of the window that holds the peak, which pushes that
 window's classifier to score signal low. I did not test this, for example by shifting the grids, and I
 did not change the window design after seeing the results.
+
+\section{Correlations of the event-level scores}
+\label{app:corr}
+
+\begin{table}[h]
+\centering
+\caption{Spearman correlation of seed-0 event-level scores with event quantities
+(all test events / background only / signal only).}
+\label{tab:corr}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Score & \HT & $N$ & leading \pt & \ptmean \\
+\midrule
+Chamfer & $-0.01$ / $+0.15$ / $0.00$ & $+0.08$ / $+0.08$ / $-0.01$ & $+0.17$ / $+0.18$ / $+0.19$ & $-0.07$ / $-0.02$ / $+0.01$ \\
+$k$NN   & $-0.02$ / $+0.19$ / $0.00$ & $+0.28$ / $+0.30$ / $+0.19$ & $-0.02$ / $-0.05$ / $+0.05$ & $-0.27$ / $-0.24$ / $-0.20$ \\
+GMM     & $+0.02$ / $+0.18$ / $0.00$ & $+0.23$ / $+0.27$ / $+0.15$ & $+0.01$ / $-0.04$ / $+0.09$ & $-0.20$ / $-0.21$ / $-0.16$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{All scores under complexity matching}
 \label{app:matched}
