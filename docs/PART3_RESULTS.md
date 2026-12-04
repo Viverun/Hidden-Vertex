@@ -6,6 +6,8 @@ known signal mass. After Part 3, the project stopped. See the section "Project s
 
 A later study (Part 3D, 2026-12-04) calibrated the event-level GAE scores to the background at fixed
 multiplicity. It also did not pass the gate. See `docs/PART3D_COMPLEXITY_CALIBRATED.md`.
+A second later study (Part 3E) used a three-prong signal. The GAE scores are inverted for this signal too,
+also at fixed multiplicity. See `docs/PART3E_THREE_PRONG.md`.
 
 - Configurations: `configs/part3_jet.yaml` (studies A, B, D) and `configs/part3_cwola.yaml` (bump hunt).
 - Code: `src/pipeline/part3.py`, `src/pipeline/part3_cwola.py`, `src/data/jet_features.py`,

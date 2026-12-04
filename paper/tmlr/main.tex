@@ -52,7 +52,9 @@ scores track particle multiplicity, since signal events are simpler than backgro
 support this only in part: reweighting the background to the signal's multiplicity moves the scores
 to $0.46$--$0.50$, and retraining on a multiplicity-matched background leaves them at $0.40$--$0.42$,
 against a prediction fixed in advance of at least $0.47$, and calibrating each score to background
-events of the same multiplicity gives only $0.45$--$0.50$. Density models and a
+events of the same multiplicity gives only $0.45$--$0.50$. For a second, three-prong signal with a
+smaller multiplicity difference, the scores remain inverted ($0.35$--$0.43$), also after calibration.
+Density models and a
 Wasserstein-normalized autoencoder on jet-level features reach $0.64$--$0.76$ and also fail the
 rule, and a weakly supervised bump hunt passes it only when the signal mass is known. Complexity, as
 measured by multiplicity and total transverse momentum, is therefore at most a partial explanation. I release the benchmark harness and recommend the mean
@@ -100,7 +102,8 @@ including the parts that did not go to plan.
         this paper (Section~\ref{sec:results}).
   \item A negative result for an event-level GAE whose three anomaly scores are systematically
         inverted (AUC $0.40$--$0.44$), and inverted or at chance in every seed, ablation and
-        contamination variant (Section~\ref{sec:results}).
+        contamination variant, and also for a second signal model (Sections~\ref{sec:results}
+        and~\ref{sec:threeprong}).
   \item A direct test of the complexity explanation by complexity-matched evaluation, matched
         retraining, complexity-calibrated scores and a reverse-direction check. Multiplicity accounts
         for part of the inversion, but neither matching nor calibration makes the scores useful
@@ -424,7 +427,7 @@ consistent with the complexity reading, but they do not test it. The rest of thi
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.70\textwidth]{figures/withinbin.pdf}
+\includegraphics[width=0.64\textwidth]{figures/withinbin.pdf}
 \caption{ROC AUC within deciles of particle multiplicity $N$ (deciles over all test events; event-level
 GAE scores averaged over three seeds). At fixed $N$, the energy-scale observables still separate the
 classes, while the event-level GAE scores stay at or below chance (dotted line).}
@@ -538,7 +541,7 @@ size I give no intervals, and the matching is a diagnostic, not a new gate.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.66\textwidth]{figures/matched.pdf}
+\includegraphics[width=0.6\textwidth]{figures/matched.pdf}
 \caption{ROC AUC of selected scores on the plain test set and with the background reweighted to the
 signal's multiplicity, or to its (multiplicity, \HT) distribution. Point estimates (background effective
 sample size about $830$ for the last). Matched values use signal information and are diagnostics. The
@@ -556,6 +559,25 @@ background does not flag the signal peak as strongly. Fitting a narrow class and
 easier task, so this test shows only that the jet features separate the two classes. That the forward
 weakness is not a lack of input information is shown more directly by the single observable $-\tauTO$
 ($0.801$).
+
+\subsection{A second signal: three-prong decays}
+\label{sec:threeprong}
+
+All results so far use one signal. The LHCO R\&D release also contains a signal with three-prong decays
+($X\to qqq$, $Y\to qqq$, same masses). I scored its first $5{,}000$ events, together with the frozen
+background test events, with the published event-level checkpoints and the particle baselines, without
+retraining; the method and predictions were fixed in advance (Appendix~\ref{app:threeprong}). A
+complexity proxy, the median validation-background score at the event's multiplicity, tests whether a
+score follows multiplicity alone: if it does, its AUC lies between the proxy's AUC and $0.5$.
+
+The three-prong signal is much closer to the background in multiplicity (median $163$ against $177$;
+$-N$ reaches $0.564$, against $0.715$ for the two-prong signal), yet the GAE scores remain inverted:
+$0.351$ (Chamfer), $0.394$ ($k$NN) and $0.425$ (GMM). Calibrated to multiplicity they reach only
+$0.38$--$0.45$, and calibrated to multiplicity and \HT $0.36$--$0.42$, so the prediction that the
+multiplicity-calibrated $k$NN and GMM scores lie within $0.45$--$0.55$ \textbf{failed}. The proxy
+criterion holds for the GMM score but not for the $k$NN score ($0.394$ against a proxy of $0.427$). For
+this signal, most of the inversion survives at fixed complexity. No score passes the gate, whose bar is
+now \HT ($0.805$); \ptmean reaches only $0.697$.
 
 
 \section{Do better inputs or objectives help?}
@@ -632,30 +654,8 @@ on the signal mass; the \emph{oracle window} uses the known mass ($3.3$--$3.7$~T
 only. The protocol, including four predictions, was fixed before any test score was computed and test
 AUC selects nothing (details in Appendix~\ref{app:cwola}).
 
-\begin{table}[t]
-\centering
-\caption{CWoLa-style bump hunt: seed-averaged AUC over three seeds, 95\% bootstrap intervals of the
-seed mean, and the minimum AUC within bins. The gate is judged at $S/B=0.001$; the bar is $0.811$.
-The oracle window uses the known signal mass and is for reference only.}
-\label{tab:cwola}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccccccc}
-\toprule
- & \multicolumn{4}{c}{Window-agnostic (pre-registered)} & \multicolumn{4}{c}{Oracle window (uses signal mass)} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-$S/B$ & AUC & 95\% CI & min.\ w.-bin & gate & AUC & 95\% CI & min.\ w.-bin & gate \\
-\midrule
-0      & 0.532 & 0.522--0.542 & 0.461 & no  & 0.478 & 0.469--0.486 & 0.437 & no  \\
-0.0005 & 0.666 & 0.657--0.675 & 0.605 & no  & 0.681 & 0.673--0.689 & 0.602 & no  \\
-0.001  & 0.716 & 0.707--0.725 & 0.628 & no  & 0.835 & 0.828--0.842 & 0.733 & yes \\
-0.002  & 0.741 & 0.732--0.750 & 0.655 & no  & 0.887 & 0.881--0.894 & 0.760 & yes \\
-0.005  & 0.735 & 0.725--0.744 & 0.645 & no  & 0.912 & 0.906--0.917 & 0.796 & yes \\
-0.01   & 0.739 & 0.729--0.749 & 0.652 & no  & 0.928 & 0.923--0.933 & 0.817 & yes \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-Table~\ref{tab:cwola} gives the AUCs. Without injected signal the window-agnostic score is at $0.532$; it
+Table~\ref{tab:cwola} (Appendix~\ref{app:cwola}) gives the AUCs. Without injected signal the window-agnostic score is at $0.532$; it
 rises to $0.716$ at $S/B=0.001$ (close to the signal fraction of the LHCO black-box datasets) and then
 stays at $0.735$--$0.741$. At
 $S/B=0.001$ the lower interval bound is $0.707$, so the gate is not passed. The oracle window reaches
@@ -670,7 +670,7 @@ this is not a like-for-like comparison.
 \section{What was and was not done}
 \label{sec:disclosures}
 
-\begin{itemize}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \item \textbf{The initial node-level study reused the frozen test set.} Its choice between max and
         mean reduction, and a 64-run capacity sweep, were scored on test AUC, and the event-level design
         followed from these results. Its numbers are therefore not held-out estimates.
@@ -690,9 +690,11 @@ this is not a like-for-like comparison.
         The (multiplicity, \HT) matching leaves a background effective sample size of about $830$, so
         Figure~\ref{fig:matched} shows point estimates only.
   \item \textbf{The matched retraining set had about $48\%$ duplicate events} and matched multiplicity only.
-  \item \textbf{The complexity calibration was added late}, after an internal review of the manuscript and
-        after all other results were known. Its method and predictions were recorded before it was
-        computed, and it uses the published checkpoints without retraining.
+  \item \textbf{The complexity calibration and the three-prong test were added late}, after an internal
+        review and after all other results were known. Their methods and predictions were recorded before
+        they were computed, with the published checkpoints. One three-prong prediction (the proxy
+        criterion) was revised before any three-prong value was computed, after a code test printed
+        values for the known two-prong signal; both versions are in the supplementary material.
   \item \textbf{Seeds.} Three seeds per main model; ablations use two and contamination runs one, so
         differences below $\sim0.02$ there should not be interpreted. The bootstrap intervals are over
         test events of the seed-averaged score and do not include seed variance, which is larger for some
@@ -715,7 +717,8 @@ anomalies look more normal than the training data. Unlike in images, complexity 
 directly, and doing so moves the scores towards chance ($0.46$--$0.50$) but not above it, while retraining
 on matched data changes nothing. A direct correction in the spirit of those proposed for likelihood
 models~\citep{Serra:2019ocd,Ren:2019likelihood}, which calibrates each score to background events of the
-same multiplicity, gives the same picture ($0.45$--$0.50$). The within-bin analysis
+same multiplicity, gives the same picture ($0.45$--$0.50$), and a second signal with a smaller
+multiplicity difference is inverted as strongly, also at fixed complexity. The within-bin analysis
 (Figure~\ref{fig:withinbin}) points to a more specific failure: at fixed multiplicity, the energy scale
 still separates the classes (AUC $0.68$--$0.91$), but the GAE scores do not use it. Removing the
 complexity dependence is not enough if the score is also blind to the property that distinguishes the
@@ -724,8 +727,9 @@ concerns model selection without labels: for the WNAE, a better validation value
 with a worse detector, so label-free selection criteria need to be checked rather than assumed.
 
 \paragraph{Lessons for anomaly detection in physics.}
-First, unsupervised methods on the LHCO R\&D data should be compared not only with \HT but with \ptmean,
-which reaches AUC $0.81$ without any training. Second, within-bin AUCs at fixed multiplicity and \HT are a
+First, unsupervised methods on the LHCO R\&D data should be compared with both \HT and \ptmean: \ptmean
+reaches AUC $0.81$ without any training for the two-prong signal, and \HT $0.81$ for the three-prong
+signal. Second, within-bin AUCs at fixed multiplicity and \HT are a
 cheap and informative diagnostic: a score that loses its discrimination at fixed complexity has not
 learned substructure. Third, complexity-matched evaluation removes most of the advantage of \ptmean, while
 $-\tauTO$ keeps its AUC of $0.805$, so a matched comparison separates trivial from structural information.
@@ -742,7 +746,8 @@ Large pretrained models for collider physics are expected to face the same issue
 kind released here can check whether their anomaly scores capture more than event complexity.
 
 \paragraph{Limitations.}
-All results use a single signal model and the R\&D dataset, not the LHCO black boxes, and the
+Most results use a single signal model and the R\&D dataset, not the LHCO black boxes; a second,
+three-prong signal was tested only with the event-level GAE and the particle baselines, and the
 conclusions may not transfer to other signals or detectors. Only two small, custom graph autoencoders
 were tested; standard set or point-cloud autoencoders were not, and the event-level model was evaluated
 in one configuration fixed in advance, with limited ablations and possibly too few epochs. The
@@ -795,7 +800,9 @@ node-level GAE (\texttt{docs/PART1\_VERIFICATION.md}), \emph{Part~2} the event-l
 (\texttt{configs/part3\_jet.yaml}, \texttt{configs/part3\_cwola.yaml}, \texttt{docs/PART3\_RESULTS.md},
 \texttt{results/part3/}). The multiplicity-matched retraining is reported in
 \texttt{results/part2/part3c\_multmatch.md}, and the complexity-calibrated scores (\emph{Part~3D}) in
-\texttt{docs/PART3D\_COMPLEXITY\_CALIBRATED.md} and \texttt{results/part3/complexity\_calibrated.md}.
+\texttt{docs/PART3D\_COMPLEXITY\_CALIBRATED.md} and \texttt{results/part3/complexity\_calibrated.md}, and
+the three-prong test (\emph{Part~3E}) in \texttt{docs/PART3E\_THREE\_PRONG.md} and
+\texttt{results/part3/three\_prong.md}.
 
 \section{WNAE details}
 \label{app:wnae}
@@ -815,6 +822,29 @@ epochs were $141$, $39$ and $92$.
 
 \section{Bump-hunt details}
 \label{app:cwola}
+
+\begin{table}[H]
+\centering
+\caption{CWoLa-style bump hunt: seed-averaged AUC over three seeds, 95\% bootstrap intervals of the
+seed mean, and the minimum AUC within bins. The gate is judged at $S/B=0.001$; the bar is $0.811$.
+The oracle window uses the known signal mass and is for reference only.}
+\label{tab:cwola}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{Window-agnostic (pre-registered)} & \multicolumn{4}{c}{Oracle window (uses signal mass)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$S/B$ & AUC & 95\% CI & min.\ w.-bin & gate & AUC & 95\% CI & min.\ w.-bin & gate \\
+\midrule
+0      & 0.532 & 0.522--0.542 & 0.461 & no  & 0.478 & 0.469--0.486 & 0.437 & no  \\
+0.0005 & 0.666 & 0.657--0.675 & 0.605 & no  & 0.681 & 0.673--0.689 & 0.602 & no  \\
+0.001  & 0.716 & 0.707--0.725 & 0.628 & no  & 0.835 & 0.828--0.842 & 0.733 & yes \\
+0.002  & 0.741 & 0.732--0.750 & 0.655 & no  & 0.887 & 0.881--0.894 & 0.760 & yes \\
+0.005  & 0.735 & 0.725--0.744 & 0.645 & no  & 0.912 & 0.906--0.917 & 0.796 & yes \\
+0.01   & 0.739 & 0.729--0.749 & 0.652 & no  & 0.928 & 0.923--0.933 & 0.817 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Method.}
 The protocol was fixed on 14 November 2026, before any score was computed on the test set
@@ -889,6 +919,42 @@ Chamfer                & 0.428 & 0.451 [0.438, 0.464] (0.355) & 0.431 [0.417, 0.
 $k$NN                  & 0.401 & 0.462 [0.451, 0.474] (0.376) & 0.460 [0.449, 0.471] (0.413) \\
 GMM                    & 0.436 & 0.496 [0.486, 0.507] (0.404) & 0.482 [0.471, 0.493] (0.428) \\
 $k$NN, mult.-stratified & --   & 0.455 [0.444, 0.467] (0.356) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Three-prong signal}
+\label{app:threeprong}
+
+\paragraph{Method and predictions fixed in advance.} The test set is the $5{,}000$ frozen background
+test events and the first $5{,}000$ events of the official three-prong R\&D signal file, scored with the
+published checkpoints (no retraining). Calibrations are as in Appendix~\ref{app:calib}. The complexity
+proxy of a score is the median score of the validation background events in the same multiplicity bin
+(20 quantile bins). Predictions: (P1) the raw $k$NN and GMM AUCs lie between their proxy AUC and $0.5$,
+with a margin of $0.02$; (P2) the multiplicity-calibrated $k$NN and GMM AUCs lie in $[0.45, 0.55]$; (P3)
+no score passes the gate. Outcome: P1 holds for GMM and fails for $k$NN, P2 fails, P3 holds. For the
+two-prong signal the proxy AUCs are $0.391$ (Chamfer) and $0.281$ ($k$NN, GMM), against raw AUCs of
+$0.428$, $0.401$ and $0.436$.
+
+\begin{table}[H]
+\centering
+\caption{Three-prong signal against the frozen background test events. Seed-averaged AUC with 98.3\%
+(model scores) or 95\% (baselines) bootstrap intervals. The proxy depends only on multiplicity and is a
+diagnostic. The bar is \HT ($0.805$), whose own minimum within-bin AUC is $0.364$.}
+\label{tab:threeprong}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Score & raw & proxy & mult.-calibrated & mult.+\HT-calibrated \\
+\midrule
+Chamfer & 0.351 [0.339, 0.363] & 0.332 & 0.383 [0.370, 0.395] & 0.358 [0.345, 0.369] \\
+$k$NN   & 0.394 [0.382, 0.405] & 0.427 & 0.418 [0.406, 0.429] & 0.400 [0.388, 0.411] \\
+GMM     & 0.425 [0.414, 0.437] & 0.430 & 0.446 [0.435, 0.458] & 0.420 [0.409, 0.431] \\
+\midrule
+\HT              & 0.805 [0.796, 0.814] & & & \\
+\ptmean          & 0.697 [0.687, 0.709] & & & \\
+$-N$             & 0.564 [0.552, 0.576] & & & \\
+leading \pt      & 0.482 [0.471, 0.493] & & & \\
 \bottomrule
 \end{tabular}
 \end{table}
