@@ -9,6 +9,7 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{url}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \usepackage{xspace}
@@ -50,7 +51,8 @@ inverted or at chance across seeds, nine ablations and signal-contaminated train
 scores track particle multiplicity, since signal events are simpler than background. Direct tests
 support this only in part: reweighting the background to the signal's multiplicity moves the scores
 to $0.46$--$0.50$, and retraining on a multiplicity-matched background leaves them at $0.40$--$0.42$,
-against a prediction fixed in advance of at least $0.47$. Density models and a
+against a prediction fixed in advance of at least $0.47$, and calibrating each score to background
+events of the same multiplicity gives only $0.45$--$0.50$. Density models and a
 Wasserstein-normalized autoencoder on jet-level features reach $0.64$--$0.76$ and also fail the
 rule, and a weakly supervised bump hunt passes it only when the signal mass is known. Complexity, as
 measured by multiplicity and total transverse momentum, is therefore at most a partial explanation. I release the benchmark harness and recommend the mean
@@ -100,8 +102,9 @@ including the parts that did not go to plan.
         inverted (AUC $0.40$--$0.44$), and inverted or at chance in every seed, ablation and
         contamination variant (Section~\ref{sec:results}).
   \item A direct test of the complexity explanation by complexity-matched evaluation, matched
-        retraining and a reverse-direction check. Multiplicity accounts for part of the inversion,
-        but matching does not make the scores useful (Section~\ref{sec:complexity}).
+        retraining, complexity-calibrated scores and a reverse-direction check. Multiplicity accounts
+        for part of the inversion, but neither matching nor calibration makes the scores useful
+        (Section~\ref{sec:complexity}).
   \item Follow-up tests of better inputs and objectives (density models and a Wasserstein-normalized
         autoencoder~\citep{CMS:2025lmn} on jet features) and a weakly supervised bump hunt as a
         contrast (Sections~\ref{sec:jet} and~\ref{sec:cwola}), with a list of every deviation from
@@ -110,7 +113,7 @@ including the parts that did not go to plan.
 
 \paragraph{Why this is relevant to machine learning.}
 For research on out-of-distribution (OOD) detection, this is a controlled case in which a complexity
-confound is clearly present and can be matched directly, and yet matching it does not repair the
+confound is clearly present and can be matched or corrected directly, and yet neither repairs the
 detector. It cautions against treating complexity correction as a sufficient fix. For applied
 anomaly detection, it is a reminder that a strong trivial baseline and a check at fixed complexity
 can change the conclusions, as simple baselines have done in other fields of machine
@@ -449,6 +452,17 @@ outside the test set ($30$ quantile bins, weights clipped at the $99.5$th percen
 is not reweighted. The prediction fixed in advance was that, if multiplicity caused the inversion, the
 retrained $k$NN and GMM scores would reach an AUC of at least $0.47$.
 
+\paragraph{Complexity-calibrated scores.}
+This test asks whether a direct correction of the score, in the spirit of the complexity corrections
+for likelihood models~\citep{Serra:2019ocd,Ren:2019likelihood}, gives a detector. It uses no signal
+information, so the gate applies. Each raw score is replaced by its percentile among the scores of the
+$20{,}000$ background validation events (not used to fit the $k$NN and GMM scorers) in the same
+multiplicity bin (20 quantile bins), or in the same cell of a nested $8\times8$ binning in multiplicity
+and \HT. A third variant computes the latent $k$NN score only against training latents in the same
+multiplicity decile. I fixed in advance that, if complexity hid signal information in the latent, the
+multiplicity-calibrated $k$NN and GMM scores would reach an AUC of at least $0.55$; the value I expected
+from the within-bin AUCs was $0.45$--$0.50$.
+
 \paragraph{Reverse direction.}
 The $k$NN, GMM and MLP-autoencoder scores on jet features (Section~\ref{sec:jet}) are fitted on
 $76{,}000$ \emph{signal} events (autoencoder validation: $9{,}000$ more), and the test set is scored with
@@ -477,6 +491,15 @@ improve. Under matched evaluation the retrained scores are at $0.47$--$0.50$
 (multiplicity) and $0.45$--$0.48$ (multiplicity and \HT), close to the original models. The retraining is
 limited: the drawn sample of $180{,}000$ events had only about $92{,}900$ unique events (effective
 sample size from the weights alone: about $1.1\times10^{5}$), and it matched the multiplicity only.
+
+\paragraph{Calibrating the scores to the multiplicity does not help either.}
+The multiplicity-calibrated scores reach $0.451$ (Chamfer), $0.462$ ($k$NN) and $0.496$ (GMM), the
+(multiplicity, \HT)-calibrated scores $0.431$, $0.460$ and $0.482$, and the stratified $k$NN score
+$0.455$ (Table~\ref{tab:calib} in Appendix~\ref{app:calib}). The prediction of at least $0.55$
+\textbf{failed}, the expected range was met, and no calibrated score passes the gate; their lowest
+within-bin AUCs are $0.36$--$0.43$. The calibrated values are close to the matched AUCs, as expected:
+both remove the dependence on multiplicity, and what remains is the ranking at fixed multiplicity,
+which is itself below chance for the $k$NN score (Figure~\ref{fig:withinbin}).
 
 \begin{table}[t]
 \centering
@@ -525,7 +548,7 @@ dashed line marks the bar of $0.811$.}
 
 \paragraph{The features carry the information.}
 Training on signal and detecting background works much better than the forward direction
-(Table~\ref{tab:reverse}). The change is very large for scores that use \mjj ($0.717\to0.905$ for $k$NN,
+(Table~\ref{tab:reverse} in Appendix~\ref{app:reverse}). The change is very large for scores that use \mjj ($0.717\to0.905$ for $k$NN,
 $0.694\to0.903$ for GMM, $0.505\to0.845$ for the autoencoder) and small without \mjj ($0.761\to0.791$ and
 $0.753\to0.810$). This asymmetry is consistent with a narrow signal peak in \mjj: a model fitted to the
 narrow signal distribution flags the broad background as unusual, while a model fitted to the broad
@@ -534,26 +557,6 @@ easier task, so this test shows only that the jet features separate the two clas
 weakness is not a lack of input information is shown more directly by the single observable $-\tauTO$
 ($0.801$).
 
-\begin{table}[t]
-\centering
-\caption{Reverse-direction diagnostic (uses signal labels; not an anomaly-detection result). Forward:
-trained on background, signal is positive. Reverse: trained on signal, background is positive;
-95\% bootstrap intervals. Feature sets are defined in Section~\ref{sec:jet}.}
-\label{tab:reverse}
-\footnotesize
-\begin{tabular}{llccc}
-\toprule
-Score & Features & forward AUC & reverse AUC & reverse 95\% CI \\
-\midrule
-$k$NN distance  & jet5 & 0.717 & 0.905 & 0.900--0.911 \\
-GMM likelihood  & jet5 & 0.694 & 0.903 & 0.898--0.909 \\
-MLP autoencoder & jet5 & 0.505 & 0.845 & 0.838--0.851 \\
-$k$NN distance  & jet4 & 0.761 & 0.791 & 0.782--0.799 \\
-GMM likelihood  & jet4 & 0.753 & 0.810 & 0.802--0.818 \\
-MLP autoencoder & jet4 & 0.539 & 0.635 & 0.627--0.644 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \section{Do better inputs or objectives help?}
 \label{sec:jet}
@@ -687,6 +690,9 @@ this is not a like-for-like comparison.
         The (multiplicity, \HT) matching leaves a background effective sample size of about $830$, so
         Figure~\ref{fig:matched} shows point estimates only.
   \item \textbf{The matched retraining set had about $48\%$ duplicate events} and matched multiplicity only.
+  \item \textbf{The complexity calibration was added late}, after an internal review of the manuscript and
+        after all other results were known. Its method and predictions were recorded before it was
+        computed, and it uses the published checkpoints without retraining.
   \item \textbf{Seeds.} Three seeds per main model; ablations use two and contamination runs one, so
         differences below $\sim0.02$ there should not be interpreted. The bootstrap intervals are over
         test events of the seed-averaged score and do not include seed variance, which is larger for some
@@ -707,9 +713,9 @@ The event-level GAE reproduces the complexity bias known from image OOD
 detection~\citep{Nalisnick:2018dgm,Serra:2019ocd}: its density scores rise with set size, and the simpler
 anomalies look more normal than the training data. Unlike in images, complexity here can be matched
 directly, and doing so moves the scores towards chance ($0.46$--$0.50$) but not above it, while retraining
-on matched data changes nothing. By analogy, a complexity correction of the kind proposed for likelihood
-models~\citep{Serra:2019ocd,Ren:2019likelihood} might remove the inversion without producing a
-detector; I did not test such corrections directly. The within-bin analysis
+on matched data changes nothing. A direct correction in the spirit of those proposed for likelihood
+models~\citep{Serra:2019ocd,Ren:2019likelihood}, which calibrates each score to background events of the
+same multiplicity, gives the same picture ($0.45$--$0.50$). The within-bin analysis
 (Figure~\ref{fig:withinbin}) points to a more specific failure: at fixed multiplicity, the energy scale
 still separates the classes (AUC $0.68$--$0.91$), but the GAE scores do not use it. Removing the
 complexity dependence is not enough if the score is also blind to the property that distinguishes the
@@ -730,8 +736,8 @@ The features that distinguish this signal are jet-level, and giving them to dens
 Untested candidates for the remaining deficit include the input representation, the pooling and latent
 space of the graph encoder, and topological limits of a low-dimensional latent~\citep{Batson:2021agz}.
 Natural next steps are (i) a graph-level normalized autoencoder trained with jet-level and substructure
-inputs, (ii) conditioning on, or regressing out, multiplicity and \ptmean so that the score measures
-structure at fixed complexity, and (iii) choosing the score sign on background-only or simulated data.
+inputs, (ii) training objectives conditioned on multiplicity and \HT, rather than a calibration of the
+score after training, and (iii) choosing the score sign on background-only or simulated data.
 Large pretrained models for collider physics are expected to face the same issue, and benchmarks of the
 kind released here can check whether their anomaly scores capture more than event complexity.
 
@@ -740,9 +746,8 @@ All results use a single signal model and the R\&D dataset, not the LHCO black b
 conclusions may not transfer to other signals or detectors. Only two small, custom graph autoencoders
 were tested; standard set or point-cloud autoencoders were not, and the event-level model was evaluated
 in one configuration fixed in advance, with limited ablations and possibly too few epochs. The
-complexity tests matched multiplicity and \HT only, by reweighting; other notions of complexity were not
-tested, and neither was a direct complexity-corrected score (for example a latent $k$NN score normalized
-within multiplicity bins, in the spirit of \citealp{Serra:2019ocd}). The tests cannot rule out a smaller
+complexity tests used multiplicity and \HT only, by reweighting and by calibration of the score; other
+notions of complexity were not tested. The tests cannot rule out a smaller
 contribution of complexity, and they do not identify the cause of the remaining deficit. The WNAE is a re-implementation on five jet features with a pilot and a longer run that
 disagree; it is not a test of the CMS method. The bump hunt uses one window design, injected signal and a
 single signal model.
@@ -789,7 +794,8 @@ node-level GAE (\texttt{docs/PART1\_VERIFICATION.md}), \emph{Part~2} the event-l
 \emph{Part~3} the follow-up studies of Sections~\ref{sec:complexity}--\ref{sec:cwola}
 (\texttt{configs/part3\_jet.yaml}, \texttt{configs/part3\_cwola.yaml}, \texttt{docs/PART3\_RESULTS.md},
 \texttt{results/part3/}). The multiplicity-matched retraining is reported in
-\texttt{results/part2/part3c\_multmatch.md}.
+\texttt{results/part2/part3c\_multmatch.md}, and the complexity-calibrated scores (\emph{Part~3D}) in
+\texttt{docs/PART3D\_COMPLEXITY\_CALIBRATED.md} and \texttt{results/part3/complexity\_calibrated.md}.
 
 \section{WNAE details}
 \label{app:wnae}
@@ -845,7 +851,7 @@ did not change the window design after seeing the results.
 \section{Correlations of the event-level scores}
 \label{app:corr}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Spearman correlation of seed-0 event-level scores with event quantities
 (all test events / background only / signal only).}
@@ -862,10 +868,59 @@ GMM     & $+0.02$ / $+0.18$ / $0.00$ & $+0.23$ / $+0.27$ / $+0.15$ & $+0.01$ / $
 \end{tabular}
 \end{table}
 
+\section{Complexity-calibrated scores}
+\label{app:calib}
+
+\begin{table}[H]
+\centering
+\caption{Event-level GAE scores calibrated to the background at fixed complexity (no signal
+information; the gate applies). Each score is replaced by its percentile among $20{,}000$ background
+validation events in the same multiplicity bin (20 quantile bins) or nested (multiplicity, \HT) cell
+($8\times8$); the stratified $k$NN uses only training latents in the same multiplicity decile.
+Seed-averaged AUC with 98.3\% bootstrap interval, and the minimum within-bin AUC in parentheses. The
+bar is $0.811$.}
+\label{tab:calib}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Score & raw & mult.-calibrated & mult.+\HT-calibrated \\
+\midrule
+Chamfer                & 0.428 & 0.451 [0.438, 0.464] (0.355) & 0.431 [0.417, 0.443] (0.379) \\
+$k$NN                  & 0.401 & 0.462 [0.451, 0.474] (0.376) & 0.460 [0.449, 0.471] (0.413) \\
+GMM                    & 0.436 & 0.496 [0.486, 0.507] (0.404) & 0.482 [0.471, 0.493] (0.428) \\
+$k$NN, mult.-stratified & --   & 0.455 [0.444, 0.467] (0.356) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reverse-direction diagnostic}
+\label{app:reverse}
+
+\begin{table}[H]
+\centering
+\caption{Reverse-direction diagnostic (uses signal labels; not an anomaly-detection result). Forward:
+trained on background, signal is positive. Reverse: trained on signal, background is positive;
+95\% bootstrap intervals. Feature sets are defined in Section~\ref{sec:jet}.}
+\label{tab:reverse}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Score & Features & forward AUC & reverse AUC & reverse 95\% CI \\
+\midrule
+$k$NN distance  & jet5 & 0.717 & 0.905 & 0.900--0.911 \\
+GMM likelihood  & jet5 & 0.694 & 0.903 & 0.898--0.909 \\
+MLP autoencoder & jet5 & 0.505 & 0.845 & 0.838--0.851 \\
+$k$NN distance  & jet4 & 0.761 & 0.791 & 0.782--0.799 \\
+GMM likelihood  & jet4 & 0.753 & 0.810 & 0.802--0.818 \\
+MLP autoencoder & jet4 & 0.539 & 0.635 & 0.627--0.644 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{All scores under complexity matching}
 \label{app:matched}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{ROC AUC of all scores, plain and with the background reweighted to the signal's multiplicity
 distribution or to its (multiplicity, \HT) distribution. Point estimates (background effective sample

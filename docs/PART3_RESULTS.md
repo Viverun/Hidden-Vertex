@@ -4,6 +4,9 @@
 baseline mean pT per particle (AUC 0.811). The weakly supervised bump hunt passes only when it uses the
 known signal mass. After Part 3, the project stopped. See the section "Project status" in the README.
 
+A later study (Part 3D, 2026-12-04) calibrated the event-level GAE scores to the background at fixed
+multiplicity. It also did not pass the gate. See `docs/PART3D_COMPLEXITY_CALIBRATED.md`.
+
 - Configurations: `configs/part3_jet.yaml` (studies A, B, D) and `configs/part3_cwola.yaml` (bump hunt).
 - Code: `src/pipeline/part3.py`, `src/pipeline/part3_cwola.py`, `src/data/jet_features.py`,
   `src/model/mlp_ae.py`, `src/model/wnae.py`.

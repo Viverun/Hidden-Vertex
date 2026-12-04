@@ -13,7 +13,7 @@ import subprocess
 import tarfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXCLUDE_PREFIXES = ('results/', 'dataset/', 'notebooks/', 'docs/', '.venv/', '.git/')
+EXCLUDE_PREFIXES = ('results/', 'dataset/', 'notebooks/', 'docs/', 'paper/', '.venv/', '.git/')
 USER = 'viveriun'
 DATASET = 'atulchikku/lhc-olympics-2020-ad-r-and-d'
 

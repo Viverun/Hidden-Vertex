@@ -1,0 +1,14 @@
+{
+  "0": {
+    "max_abs_diff_chamfer_test": 0.0,
+    "max_abs_diff_fit_latents": 0.0
+  },
+  "1": {
+    "max_abs_diff_chamfer_test": 0.0,
+    "max_abs_diff_fit_latents": 0.0
+  },
+  "2": {
+    "max_abs_diff_chamfer_test": 0.0,
+    "max_abs_diff_fit_latents": 0.0
+  }
+}
